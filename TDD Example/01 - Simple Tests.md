@@ -34,7 +34,7 @@ Functional Requirements:
 Implied Requirements
 
 As with most requirements, our functional requirements leave a great deal of undefined behaviour.
-So with our knowledge of the system, let's flesh this out a bit:
+Let's put our testing hat on and think of some of the errors that could occur and what we will do about them, as well as other assumptions we make based on our knowledge of the application:
 
 1. If id is 0 throw an exception.
 2. If id is negative throw an exception.
@@ -76,11 +76,11 @@ It is called the "Single Assert Principle". Each test should only be verifying o
 
 Now, onto the actual code. Let's make our tests pass! It's a simple matter of adding a guard clause at the start of the method:
 
-        public ActionResult View(int id) {
-            if (id <= 0)
-                throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
-            throw new NotImplementedException();
-        }
+    public ActionResult View(int id) {
+        if (id <= 0)
+            throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
+        return null;
+    }
 
 Now our tests pass (green) but our method is still not complete. In keeping with TDD we'll go back to red by writing some more tests.
 
@@ -108,6 +108,8 @@ So let's create a test that enures that the product is loaded from the repositor
             Act(x => x.View(27));
             Assert();
     }
+
+TODO: AAATest currently lacks support for verifying that a method is only called once.
 
 First of all, we've added an Arrange statement. The Arrange steps are responsible for setting up the world around the unit test.
 In this case, we are setting up our mock IRepository to return a product when we call GetById<Product>(27).
@@ -144,12 +146,122 @@ Now, to get our test to pass we just need to update the view method to use the r
         if (id <= 0)
             throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
         var product = Repository.GetById<Product>(id);
+        return null;
     }
 
-test valid product goes here
+Now we have a product, or so we think. Before moving on let's think about what happens if the returned product is null.
+It's easier for us to track down an error when we fail early, with an explicit error condition. So we'll create a test to make sure that is the case:
 
-test valid result goes here
+    public void ExceptionWhenUnknownId() {
+        Arrange((IRepository x) => x.GetById<Product>(99))
+            .Returns<Product>(null);
+        Act(x => x.View(99));
+        AssertException("Unable to find product with id: '99'");
+    }
 
+Here we are arranging the IRepository to explicit return a null value, then testing that the appropriate exception is thrown.
+This test is now failing so we update ProductController with this:
+
+
+    public ActionResult View(int id) {
+        if (id <= 0)
+            throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
+
+        var product = Repository.GetById<Product>(id);
+        if (product == null)
+            throw new Exception(string.Format("Unable to find product with id: '{0}'", id));
+        return null;
+    }
+
+Back to green. Finally it's time to test the results of the method, that a ViewResult is being created and populated appropriately. First of all, the test:
+
+
+    public void ResultFromReturnedObject() {
+        Arrange((IRepository x) => x.GetById<Product>(It.IsAny<int>()))
+            .Returns(new Product { Id = 76, Name = "Super Awesome Gizmo" });
+        Act(x => x.View(76));
+        Assert<ViewResult, ProductViewVM>(x => x.DataItem)
+            .Equal(x => x.ProductName, "Super Awesome Gizmo")
+            .Equal(x => x.ProductId, 76);
+    }
+
+The first thing to notice is that we arrange IRepository to return a product with specific values.
+I previous tests we didn't really care what those values we're, but now we want to ensure that the correct properties are being set on the view result.
+
+Our assert statment is a lot more complex than previouse examples.
+First it is checking that the type of object returned is a ViewResult.
+Remember, the contract on View is that it returns an ActionResult. So it's worth ensuring that we return the correct type.
+With our action, we also check that the type of DataItem is a ProductViewVM. Again, the only contract that ViewResult comes with is that DataItem is an object.
+Finally, we check that the values of the DataItem (ProductName and ProductId) have been seen to what we expected.
+
+Our Assert statment is another good example of the single assert principle.
+The principle does not mean that only one check can be made at once, but that you should only check for one group of things.
+
+Now we update ProductController again to return an actual value and our tests pass:
+
+
+    public ActionResult View(int id) {
+        if (id <= 0)
+            throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
+
+        var product = Repository.GetById<Product>(id);
+        if (product == null)
+            throw new Exception(string.Format("Unable to find product with id: '{0}'", id));
+
+        var vm = new ProductViewVM() {
+            ProductId = product.Id,
+            ProductName = product.Name
+        };
+
+        return new ViewResult(vm);
+    }
+
+So what did our TDD approach achieve? First of all, by put the tester hat on we thought about what could go wrong, the failure conditions.
+Let's have a look at what ProductController might have looked without a TDD approach:
+
+
+    public class ProductController {
+
+        public ActionResult View(int id) {
+            var repository = new Repository("ConnectionString");
+            var product = Repository.GetById<Product>(id);
+            var vm = new ProductViewVM() {
+                ProductId = product.Id,
+                ProductName = product.Name
+            };
+            return new ViewResult(vm);
+        }
+    }
+
+First of all, our defensive programming statements aren't in there. If id is invalid then we don't find out until a NullReferenceException is thrown when creating the ProductViewVM.
+If we are debugging an issue like this we have to trace back our application from where the exception was thrown to the actual error.
+The time it takes to go from a fairly meaningless NullReferenceException to a stack trace makes the minute or so it takes to write the test seem quite trivial.
+By throwing the ArgumentException early we are saving time for our future selves by telling them exactly what the issues is.
+
+Defensive programming can be done without TDD of course, but they go together very well.
+Defensive programming fails early and fails explicitly.
+TDD gives us a lens to analyse what could fail.
+
+The other issues lies int creating the repository. First of all, it requires a connection string, this will generally be pulled from the configuration.
+It is also an IDisposable, but we forgot to dispose of it. This means that we potentially leave dangling connections around and likely won't find out until our application blows up in production.
+By creating our dependency in-line it puts a lot of repsponsability into every action our application contains.
+
+Most importantly, we have unwittingly made our application imposssible to unit test.
+This code has a very strict dependency on the database being there and the correct products being in place, as well as the database and ORM configuration.
+We might be tempted to think that ProductController is simple enough that it doesn't need unit tests, but what happens down the track when you add a little bit more logic that has proven error prone?
+
+Do you create the unit test then and refactor ProductController to be testable? In our example this is relatively simple,
+but six months from now when we've added dozens of features it would introduce a lot of risk and could potentiallt break several things.
+
+The usually answere when it get's to this stage is to not add the tests, to continue on the revolving door of one bug fix breaking another use case.
+This is a gross waste of time for everyone involved:
+
+1. The users, who have to encounter and report the bug.
+2. The support staff, who have to talk to the users, find out the issue, triage the bug.
+3. The developer, who with very little information has to identify and fix the bug, then hope that nothing else broke in the process.
+4. The testers, who have to ensure that it is checked and then perform regression tests to find out if anything else broke.
+
+Even a single pass through this could take a week of man hours. Our unit tests took minutes to write and avoided all this from occuring frequently, if not completely.
 
 Why don't we test the repository?
 
