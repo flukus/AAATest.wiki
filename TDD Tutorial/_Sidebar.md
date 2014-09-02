@@ -1,7 +1,7 @@
 ﻿
 [1. Welcome to TDD](01---Welcome-to-TDD)
 
-[2. Making Arrangements](02---Making-Arrangments)
+[2. Making Arrangements](02---Making-Arrangements)
 
 [3. Getting Results](03---Getting-Results)
 

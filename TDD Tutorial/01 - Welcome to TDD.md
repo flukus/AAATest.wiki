@@ -20,8 +20,8 @@ The ProductController is very straight forward and at the moment does not contai
 
 Next we need to create a test fixture.
 A test fixture is just a way of grouping tests together.
-Tests fixtures generally live in their own tests project, seperate from the main application code.
-With the AAATest framework, we create the test fixture by declaring a class that inherits from TestFixture&lt;T&gt;, where T is the type of class that wou will be testing.
+Tests fixtures generally live in their own tests project, separate from the main application code.
+With the AAATest framework, we create the test fixture by declaring a class that inherits from TestFixture&lt;T&gt;, where T is the type of class that you will be testing.
 This is how our test fixture initially looks:
 
     public class ProductController_View : TestFixture<ProductController> {
@@ -62,7 +62,7 @@ There, that's something we can use to actually get started with.
 The Best Offense
 ----------------
 
-We'll start off simple and test that an ArgumentException is thrown if the method recieves 0 as the id.
+We'll start off simple and test that an ArgumentException is thrown if the method receives 0 as the id.
 With the AAATest framework, any public method on a test fixture is considered a test.
 In ProductController_View we will create our first test:
 
@@ -71,7 +71,7 @@ In ProductController_View we will create our first test:
         AssertException<ArgumentException>("id must be provided. Provided value was: '0'");
     }
 
-AAATest is based off the "Arrange, Act, Assert Pattern". This test happens to be so trivial that no arrange step is neccessary, so we'll leave that for later.
+AAATest is based off the "Arrange, Act, Assert Pattern". This test happens to be so trivial that no arrange step is necessary, so we'll leave that for later.
 
 The Act method takes an Action and executes it with a new instance of the type under test (ProductController), which is defined by the test fixture.
 In this case the AAATest framework creates a new ProductController and passes it to the action that the test provides (x.View(0)).
@@ -80,7 +80,7 @@ The test also passes the parameters to the method, 0 for the id.
 > This is one of the features that makes AAATest stand out. The AAA pattern is built in (as you might have guessed by the name),
 this allows the test to be more self documenting than with other unit test frameworks.
 
->By handling the instantiation of ProductController and it's dependencies it takes away much of the tedious, repetative setup that would otherwise be required.
+>By handling the instantiation of ProductController and it's dependencies it takes away much of the tedious, repetitive setup that would otherwise be required.
 
 Finally, in the Assert phase, we check what the result of the Act phase was.
 Here we are testing that an ArgumentException was thrown and that the Message property of the exception matches the string.
@@ -110,16 +110,16 @@ Now, onto the real code. Let's make our tests pass! It's a simple matter of addi
 
 >Why test for invalid arguments?
 
->This is known as a gaurd clause or a pre-condition, which is part of the much broader practice of defensive programming.
+>This is known as a guard clause or a pre-condition, which is part of the much broader practice of defensive programming.
 
 >If id is invalid then we won't find out until much later on, probably when a NullReferenceException is thrown.
-When we are analyzing why a NullReferenceException was thrown, we have to start at the source of the exception and trace our steps back through the application until we find the original cause.
+When we are analysing why a NullReferenceException was thrown, we have to start at the source of the exception and trace our steps back through the application until we find the original cause.
 The time it takes to go from a fairly meaningless NullReferenceException to the real cause could be significant, depending on how far up the chain the actual error is.
 
 >Therefore, the small amount of time (about a minute) spent checking that the precondition is met and the associated test is trivial, compared to the time that may be saved.
 
 
-In the next tutrial (Making Arrangments) our tests will get a little more involved
+In the next section (Making Arrangements) our tests will get a little more involved
 
 
 

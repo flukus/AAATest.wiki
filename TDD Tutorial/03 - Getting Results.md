@@ -13,13 +13,13 @@ The first thing to notice is that we arrange IRepository to return a product wit
 In previous tests we didn't really care what those values were, as long as we returned a product, it didn't matter.
 Now we want to ensure that the correct values are being set on the view result, so the ProductController will need those correct values.
 
-Our assert statment is a lot more complex than previouse examples.
+Our assert statement is a lot more complex than previous examples.
 First it is checking that the type of object returned is a ViewResult.
 Remember, the contract on View is that it returns an ActionResult. So it's worth ensuring that we return the correct type.
 With our action, we also check that the type of DataItem is a ProductViewVM. Again, the only contract that ViewResult comes with is that DataItem is an object.
 Finally, we check that the values of the DataItem (ProductName and ProductId) have been seen to what we expected.
 
-Our Assert statment is another good example of the single assert principle.
+Our Assert statement is another good example of the single assert principle.
 In this test, we don't care what product the method is looking for. It could provide any value to GetById.
 In this test we simply care about the result.
 

@@ -30,11 +30,11 @@ TDD gives us a lens to analyse what could fail.
 
 The other issues lies int creating the repository. First of all, it requires a connection string, this will generally be pulled from the configuration.
 It is also an IDisposable, but we forgot to dispose of it. This means that we potentially leave dangling connections around and likely won't find out until our application blows up in production.
-By creating our dependency in-line it puts a lot of responsability into every action our application contains.
+By creating our dependency in-line it puts a lot of responsibility into every action our application contains.
 
 TDD forces us to think of these things up front!
 
-Most importantly, we have unwittingly made our application imposssible to unit test.
+Most importantly, we have unwittingly made our application impossible to unit test.
 This code has a very strict dependency on the database being there and the correct products being in place, as well as the database and ORM configuration.
 We might be tempted to think that ProductController is simple enough that it doesn't need unit tests,
 but what happens down the track when you add a little bit more logic that has proven error prone?
