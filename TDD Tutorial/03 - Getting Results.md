@@ -1,6 +1,5 @@
 ﻿Finally it's time to test the results of the method, that a ViewResult is being created and populated appropriately. First of all, the test:
 
-
     public void ResultFromReturnedObject() {
         Arrange((IRepository x) => x.GetById<Product>(It.IsAny<int>()))
             .Returns(new Product { Id = 76, Name = "Super Awesome Gizmo" });
