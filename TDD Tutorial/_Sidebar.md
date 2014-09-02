@@ -5,4 +5,4 @@
 
 [3. Getting Results](03---Getting-Results)
 
-[3. Was it good for you too?](03---Was-it-good-for-you-too)
+[4. Was it good for you too?](04---Was-it-good-for-you-too)
