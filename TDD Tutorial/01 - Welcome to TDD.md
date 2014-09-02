@@ -1,4 +1,8 @@
-This is both an intro to TDD and an intro to AAATest.
+
+Welcom to TDD
+
+This tutorial serves as both an introduction to TDD and an introduction to AAATest.
+Because it goes over many of the fundamentals of AAATest, it is the recommeneded starting point even for those already familiar with TDD.
 
 Starting with a simple project that resemebles an MVC web application. The complete source in the project.
 
@@ -51,7 +55,7 @@ To do this we create a public method in the ProductController_View fixture:
         AssertException<ArgumentException>("id must be provided. Provided value was: '0'");
     }
 
-AAATest is based off the "Arrange, Act, Assert Principal". This test happens to be so trivial that no arrange step is neccessary, so we'll leave that for later.
+AAATest is based off the "Arrange, Act, Assert Pattern". This test happens to be so trivial that no arrange step is neccessary, so we'll leave that for later.
 
 The Act method takes an Action and executes it with a new instance of the type under test, which is defined by the test fixture.
 In this case the AAATest framework creates a new ProductController and passes it to the action that the test provides (x.View(0)).
@@ -120,7 +124,7 @@ The means that we won't to verify that the method is called. This verification i
 
 If we run this test now it will fail. The GetById method is not being called, the ProductController isn't even aware of the IRepository yet. So how do we make our test green?
 
-The IOC Principal
+The IOC Principle
 
 So now our ProductController needs to work with the repository, ProductController depends on IRepository. To do this, we'll use a method know as Inversion of Control.
 IOC essentially means that instead of a class creating it's dependencies, it instead declares what it's dependencies are and outside source provides them when the object is created.
