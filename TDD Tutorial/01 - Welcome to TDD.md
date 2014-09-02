@@ -57,6 +57,11 @@ Let's put our testing hat on and think of some of the errors that could occur an
 5. The product returned from the database will be used as the source of the ProductViewVM.
 
 There, that's something we can use to actually get started with.
+
+
+The Best Offense
+----------------
+
 We'll start off simple and test that an ArgumentException is thrown if the method recieves 0 as the id.
 With the AAATest framework, any public method on a test fixture is considered a test.
 In ProductController_View we will create our first test:
@@ -103,11 +108,6 @@ Now, onto the real code. Let's make our tests pass! It's a simple matter of addi
         return null;
     }
 
-Now our tests pass (green) but our method is still not complete. In keeping with TDD we'll go back to red by writing some more tests.
-
-In the next tutrial (Making Arrangments) our tests will get a little more involved
-
-
 >Why test for invalid arguments?
 
 >This is known as a gaurd clause or a pre-condition, which is part of the much broader practice of defensive programming.
@@ -117,6 +117,9 @@ When we are analyzing why a NullReferenceException was thrown, we have to start 
 The time it takes to go from a fairly meaningless NullReferenceException to the real cause could be significant, depending on how far up the chain the actual error is.
 
 >Therefore, the small amount of time (about a minute) spent checking that the precondition is met and the associated test is trivial, compared to the time that may be saved.
+
+
+In the next tutrial (Making Arrangments) our tests will get a little more involved
 
 
 
