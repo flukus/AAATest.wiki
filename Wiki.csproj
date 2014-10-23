@@ -48,8 +48,15 @@
     <None Include="TDD Tutorial\02 - Making Arrangements.md" />
     <None Include="TDD Tutorial\03 - Getting Results.md" />
     <None Include="TDD Tutorial\04 - Was it good for you too.md" />
+    <None Include="TDD Tutorial\Index.md" />
     <None Include="TDD Tutorial\_Header.md" />
     <None Include="TDD Tutorial\_Sidebar.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="TDD Tutorial\201 - The Next Iteration.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="TDD Tutorial\202.md" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
