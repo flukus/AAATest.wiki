@@ -3,18 +3,19 @@ So what did our TDD approach achieve?
 Let's have a look at how ProductController might have looked without a TDD approach:
 
 
-    public class ProductController {
-
-        public ActionResult View(int id) {
-            var repository = new Repository("ConnectionString");
-            var product = Repository.GetById<Product>(id);
-            var vm = new ProductViewVM() {
-                ProductId = product.Id,
-                ProductName = product.Name
-            };
-            return new ViewResult(vm);
-        }
+''''c#
+public class ProductController {
+    public ActionResult View(int id) {
+        var repository = new Repository("ConnectionString");
+        var product = Repository.GetById<Product>(id);
+        var vm = new ProductViewVM() {
+            ProductId = product.Id,
+            ProductName = product.Name
+        };
+        return new ViewResult(vm);
     }
+}
+''''
 
 First of all, our defensive programming statements aren't in there.
 Without our testing hat we didn't think of it.
@@ -28,7 +29,7 @@ Defensive programming can be done without TDD of course, but they go together ve
 Defensive programming fails early and fails explicitly.
 TDD gives us a lens to analyse what could fail.
 
-The other issues lies int creating the repository. First of all, it requires a connection string, this will generally be pulled from the configuration.
+The other issues lies in creating the repository. First of all, it requires a connection string, this will generally be pulled from the configuration.
 It is also an IDisposable, but we forgot to dispose of it. This means that we potentially leave dangling connections around and likely won't find out until our application blows up in production.
 By creating our dependency in-line it puts a lot of responsibility into every action our application contains.
 
@@ -42,7 +43,7 @@ but what happens down the track when you add a little bit more logic that has pr
 Do you create the unit test then and refactor ProductController to be testable? In our example this is relatively simple,
 but six months from now when we've added dozens of features it would introduce a lot of risk and potential bugs.
 
-The usual answer when it gets to this stage is to not add the tests, to continue on the revolving door of one bug fix breaking another use case.
+The usual answer when it gets to this stage is to not add the tests but to continue on the revolving door of one bug fix breaking another use case.
 This is a gross waste of time for everyone involved:
 
 1. The users, who have to encounter and report the bug.
@@ -56,10 +57,9 @@ So what did our testing achieve?
 --------------------------------
 
 1. We applied defensive programming.
-2. We codified several assumptions and requirements that were not part of the formal specification.
-3. We produced more modular code.
-4. We ensured that unit tests can be added and extended in future.
-5. We saved our self a ton of time diagnosing and fixing bugs.
-6. We saved everyone else time by producing higher quality work.
+2. We produced more modular code.
+3. We ensured that unit tests can be added and extended in future.
+4. We saved our self a ton of time diagnosing and fixing bugs.
+5. We saved everyone else time by producing higher quality work.
 
 In context, the few minutes that it took to write these unit tests are well worth the effort.

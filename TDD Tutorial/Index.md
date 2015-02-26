@@ -1,4 +1,7 @@
 ﻿
-The first tutorial will go over the basics of AAATest and TDD
+This tutorial serves as both an introduction to TDD and an introduction to AAATest.
 
-The second tutorial Goes over the more intermediate aspects of AAATest.
+It takes you step by step through creating a typical controller action,
+starting with simple steps for defensive programming and moving onto complex behavior verification.
+
+[Part One - Welcom to TDD](01---Welcome-to-TDD)

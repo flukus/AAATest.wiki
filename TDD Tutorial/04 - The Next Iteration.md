@@ -88,7 +88,7 @@ The test for this is quite complicated:
 ''''c#
 public void AvoidsLazyLoadingCategory() {
 	Arrange((IRepository x) => x.Query<Product>())
-		.Returns(GetMocked<IQuery<Product>>());
+		.Returns<IQuery<Product>>();
 	var incCat = Arrange((IQuery<Product> x) => x.Include<Category>(Any<Expression<Func<Product, Category>>>()))
 			.ReturnsSelf();
 	Arrange((IQuery<Product> x) => x.Where(Any<Expression<Func<Product, bool>>>()))
@@ -100,6 +100,18 @@ public void AvoidsLazyLoadingCategory() {
 }
 
 The first arrange statement is on the IRepository, which simply returns an IQuery<Product>.
-In the returns we use the GetMocked<IQuery<Product>>() function to return a fake object that we can add behaviors to.
+In the returns we use just the type which will return a fake object that we can add behaviors to.
+
+The next arrange is the one we care about, we are expecting a call that looks like query.Include(x=> x.Category).
+Because this is a fluentm builder style interface it returns itself with the ReturnSelf method on the behavior.
+
+The third arrange is the where condition which is another expression and finally the call to First(), which returns the actual result.
+
+If we run this now the test will pass but we've broken many of the others.
+We could add the same arrange statements to the other tests to get them to pass, but that is long and boring and error prone.
+Every time our query got more complicated we would have to update a dozen or more tests.
+
+
+Thankfully AAATest comes with a much better way, which we'll get to in the next chapter.
 
 
