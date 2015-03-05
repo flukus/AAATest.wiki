@@ -44,6 +44,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Home.md" />
+    <None Include="Introduction.md" />
     <None Include="TDD Tutorial\01 - Welcome to TDD.md" />
     <None Include="TDD Tutorial\02 - Making Arrangements.md" />
     <None Include="TDD Tutorial\03 - Bold Assertions.md" />
