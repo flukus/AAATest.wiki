@@ -5,7 +5,7 @@ Now our imaginary client has come back to us with some new requirements that nat
 Each product belongs to a category and the client wants this displayed on the view page.
 That seems simple enough we just add a couple more tests:
 
-''''c#
+````c#
 public void CategoryInfoIsSet() {
 	Arrange((IRepository x) => x.GetById<Product>(Any<int>()))
 		.Returns(new Product { Category = new Category { Id = 3, Name = "foo" } });
@@ -24,13 +24,13 @@ public void CategoryNullIfUnknown() {
 		.Null(x => x.CategoryName);
 }
 
-''''
+````
 
 The first test checks that category id and name are set on the view result. To do this we have to provide a Category object to the, just like our ORM would.
 The second checks that we aren't setting any value (like an empty string) if the information is missing.
 The second passes without us doing anything (always nice when that happens), to get the first to pass we need to modify the method:
 
-''''c#
+````c#
 public ActionResult View(int id) {
     if (id <= 0)
         throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
@@ -48,7 +48,7 @@ public ActionResult View(int id) {
 
     return new ViewResult(vm);
 }
-''''
+````
 
 Fairly straight forward, if there is a category then set the properties, otherwise set them to null.
 There is a rather big error here though. One which a human tester can't find. Even during debugging it may not seem obvious or behave as expected.
@@ -79,13 +79,13 @@ public ActionResult Edit2(int id) {
 			}
 		};
 }
-''''
+````
 
 The  only difference is in the querying which nowo uses the fluent interface to build the querry instead.
 Notably, it also adds the include statement, which instructs our ORM to load the category at the same time.
 The test for this is quite complicated:
 
-''''c#
+````c#
 public void AvoidsLazyLoadingCategory() {
 	Arrange((IRepository x) => x.Query<Product>())
 		.Returns<IQuery<Product>>();

@@ -11,23 +11,23 @@ A behavior factory works just like our arrange step, but can be applied to many 
 To create a behavior factory simply create a class that inherits from BehaviorFactory and add the setup method,
 then behaviors can be created, just like in a test:
 
-''''c#
+````c#
 class ProductRepository : BehaviorFactory {
 	public override void Setup() {
 		Arrange((IFoo x) => x.Bar()).Returns(new Bar());
 	}
 }
-''''
+````
 
 To include the behaviors in a test you simply add a public property of the behavior factory type and AAATest will handle the rest:
 
 
-''''c#
+````c#
 public class ProductController_View : TestFixture<ProductController> {
 	public ProductRepository Products { get; set; }
 	/* tests go here */
 }
-''''
+````
 
 Path of least resistence:
 
@@ -38,7 +38,7 @@ This is the complete behavior factorry for our product repository:
 
 
 
-''''c#
+````c#
 class ProductRepository : BehaviorFactory {
 	public Product Default;
 	public IBehavior IncludeCategory;
@@ -57,18 +57,18 @@ class ProductRepository : BehaviorFactory {
 		First = Arrange((IQuery<Product> q) => q.First()).Returns(Default);
 	}
 }
-'''''
+````
 
 First, we have a public member called Defualt. This will save every test from creating a product to return.
 Then we arrange a few methods so that any test against the View method will work without extra setup.
 Let's change the test to use the behavior factory:
 
-''''c#
+````c#
 public void AvoidsLazyLoadingCategory() {
 	Act(x => x.View(31));
 	Assert(Products.IncludeCategory);
 }
-''''
+````
 
 As you can see, the behavior factory has greatly simplified the test.
 Simplified it to the point where it is well with the couple of seconds it takes to write.
@@ -77,14 +77,14 @@ Now we have to refactor our tests. We'll go through these one by one.
 
 Befor:
 
-''''c#
+````c#
 public void ProductLoadedFromRepository() {
 	var byId = Arrange((IRepository x) => x.GetById<Product>(27))
 			.Returns(new Product { Id = 27, Name = "27" });
 	Act(x => x.View(27));
 	Assert(byId);
 }
-''''
+````
 
 After:
 
@@ -96,29 +96,29 @@ public void ProductLoadedFromRepository() {
 AAATest doesn't support expression matching yet, so we simply assert that IQuery<Product>.First() was called.
 Next, before:
 
-''''c#
+````c#
 public void ExceptionWhenUnknownId() {
 	Arrange((IRepository x) => x.GetById<Product>(99))
 		.Returns(null);
 	Act(x => x.View(99));
 	AssertException("Unable to find product with id: '99'");
 }
-''''
+````
 
 After:
 
-''''c#
+````c#
 public void ExceptionWhenUnknownId() {
 	Arrange(Products.First,  null as Product);
 	Act(x => x.View(99));
 	AssertException("Unable to find product with id: '99'");
 }
-''''
+````
 
 Here we use arrange with an existing behavior, but modify it to return null, then verify an exception is thrown.
 Next before:
 
-''''c#
+````c#
 public void ResultFromReturnedObject() {
 	Arrange((IRepository x) => x.GetById<Product>(Any<int>()))
 		.Returns(new Product { Id = 76, Name = "Super Awesome Gizmo" });
@@ -128,11 +128,11 @@ public void ResultFromReturnedObject() {
 		.Equal(x => x.ProductName, "Super Awesome Gizmo")
 		.Equal(x => x.ProductId, 76);
 }
-''''
+````
 
 After:
 
-''''c#
+````c#
 public void ResultFromReturnedObject() {
 	Arrange(Products.First, x => { x.Id = 76; x.Name = "Super Awesome Gizmo"; });
 	Act(x => x.View(76));
@@ -144,7 +144,7 @@ public void ResultFromReturnedObject() {
 Here we use Arrange with an existing behavior and modify the return result.
 Next before:
 
-''''c#
+````c#
 public void CategoryInfoIsSet() {
 	Arrange((IRepository x) => x.GetById<Product>(Any<int>()))
 		.Returns(new Product { Category = new Category { Id = 3, Name = "foo" } });

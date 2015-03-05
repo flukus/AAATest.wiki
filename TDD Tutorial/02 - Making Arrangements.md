@@ -13,7 +13,7 @@ The outside source can be custom code but once a project get's beyond a trivial 
 We won't go into that here, but let's enable dependency injection on our ProductController:
 
 
-'''c#
+````c#
 public class ProductController {
 
     private readonly IRepository Repository;
@@ -24,7 +24,7 @@ public class ProductController {
 
     /* more code goes here */
 }
-''''
+````
 
 If you run the previous tests now you will notice that it still works fine.
 AAATest is smart enough to check the constructors for ProductController and will provide a fake version of them.
@@ -38,14 +38,14 @@ The object itself does not have any behvaiors attached to it. We have to do this
 
 So let's create a test that ensures that the product is loaded from the repository:
 
-''''c#
+````c#
 public void ProductLoadedFromRepository() {
         var getById = Arrange((IRepository x) => x.GetById<Product>(27))
             .Returns(new Product());
         Act(x => x.View(27));
         Assert(getById);
 }
-''''
+````
 
 A few new things are introduced here. Firstly, we call Arrange with an expression,
 This specifies a behavior we want to add to the IRepository.
@@ -62,14 +62,14 @@ We want to verify that the correct behavior was called with the correct paramete
 
 Let's get back to green:
 
-''''c#
+````c#
 public ActionResult View(int id) {
     if (id <= 0)
         throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
     var product = Repository.GetById<Product>(id);
     return null;
 }
-''''
+````
 
 
 One More Test
@@ -78,19 +78,19 @@ One More Test
 Now we have a product, or so we think. Before moving on let's think about what happens if the returned product is null.
 It's easier for us to track down an error when we fail early, with an explicit error condition. So we'll create a test to make sure that is the case:
 
-''''c#
+````c#
 public void ExceptionWhenUnknownId() {
     Arrange((IRepository x) => x.GetById<Product>(99))
         .Returns<Product>(null);
     Act(x => x.View(99));
     AssertException("Unable to find product with id: '99'");
 }
-''''
+````
 
 Here we are arranging the IRepository to explicit return a null value, then testing that the appropriate exception is thrown.
 To get back to green we just have to update ProductController to check if the product returned is null:
 
-''''c#
+````c#
 public ActionResult View(int id) {
     if (id <= 0)
         throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
@@ -100,7 +100,7 @@ public ActionResult View(int id) {
         throw new Exception(string.Format("Unable to find product with id: '{0}'", id));
     return null;
 }
-''''
+````
 
 
 > Why don't we test the repository?

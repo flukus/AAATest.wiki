@@ -3,7 +3,7 @@ So what did our TDD approach achieve?
 Let's have a look at how ProductController might have looked without a TDD approach:
 
 
-''''c#
+````c#
 public class ProductController {
     public ActionResult View(int id) {
         var repository = new Repository("ConnectionString");
@@ -15,7 +15,7 @@ public class ProductController {
         return new ViewResult(vm);
     }
 }
-''''
+````
 
 First of all, our defensive programming statements aren't in there.
 Without our testing hat we didn't think of it.

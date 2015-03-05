@@ -3,7 +3,7 @@
 
 Finally it's time to test the results of the method, that a ViewResult is being created and populated appropriately. First of all, the test:
 
-''''c#
+````c#
 public void ResultFromReturnedObject() {
     Arrange((IRepository x) => x.GetById<Product>(Any<int>()))
         .Returns(new Product { Id = 76, Name = "Super Awesome Gizmo" });
@@ -12,7 +12,7 @@ public void ResultFromReturnedObject() {
         .Equal(x => x.ProductName, "Super Awesome Gizmo")
         .Equal(x => x.ProductId, 76);
 }
-''''
+````
 
 The first thing to notice is that we arrange IRepository to return a product with specific values.
 In previous tests we didn't really care what those values were, as long as we returned a product, it didn't matter.
@@ -33,7 +33,7 @@ In this test, we only care about the result and leave all the other details else
 
 Finally we set the board back to green again:
 
-''''c#
+````c#
 public ActionResult View(int id) {
     if (id <= 0)
         throw new ArgumentException(string.Format("id must be provided. Provided value was: '{0}'", id));
@@ -49,6 +49,6 @@ public ActionResult View(int id) {
 
     return new ViewResult(vm);
 }
-''''
+````
 
 Now we have a complete method and our tests are complete. The next section (Was it good for you too) will provide of a post-mortem on what we have done so far.
